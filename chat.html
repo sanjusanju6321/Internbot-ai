@@ -568,6 +568,92 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        .opening-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: grid;
+            place-items: center;
+            background: var(--bg);
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 420ms ease, visibility 420ms ease;
+        }
+
+        .opening-screen.is-leaving {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .opening-content {
+            display: grid;
+            justify-items: center;
+            gap: 16px;
+            text-align: center;
+            animation: opening-in 520ms ease-out;
+        }
+
+        .opening-mark {
+            width: 72px;
+            height: 72px;
+            display: grid;
+            place-items: center;
+            border-radius: 22px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 30px;
+            font-weight: 700;
+            box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 58%, transparent);
+            animation: opening-glow 1.1s ease-in-out infinite alternate;
+        }
+
+        .opening-brand {
+            color: var(--accent);
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 48%, transparent);
+        }
+
+        .opening-caption {
+            color: var(--muted);
+            font-size: 13px;
+            letter-spacing: 0.02em;
+        }
+
+        .opening-line {
+            width: 120px;
+            height: 3px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--line);
+        }
+
+        .opening-line::after {
+            content: "";
+            display: block;
+            width: 55%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--accent);
+            animation: opening-progress 1.2s ease-in-out infinite;
+        }
+
+        @keyframes opening-in {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes opening-glow {
+            from { transform: scale(0.96); box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 42%, transparent); }
+            to { transform: scale(1); box-shadow: 0 0 42px color-mix(in srgb, var(--accent) 68%, transparent); }
+        }
+
+        @keyframes opening-progress {
+            from { transform: translateX(-110%); }
+            to { transform: translateX(210%); }
+        }
+
         @media (max-width: 620px) {
             .topbar {
                 padding: 0 12px;
@@ -608,6 +694,15 @@
     </style>
 </head>
 <body>
+    <div class="opening-screen" id="opening-screen" aria-label="Opening InternBot">
+        <div class="opening-content">
+            <div class="opening-mark">I</div>
+            <div class="opening-brand">InternBot</div>
+            <div class="opening-caption">Opening your career workspace</div>
+            <div class="opening-line"></div>
+        </div>
+    </div>
+
     <div class="app">
         <div class="scrim" id="scrim"></div>
 
@@ -743,6 +838,9 @@
         }
 
         function loadSessions() {
+            const startFresh = sessionStorage.getItem("internbot_start_fresh") === "1";
+            sessionStorage.removeItem("internbot_start_fresh");
+
             try {
                 sessions = JSON.parse(localStorage.getItem(SESSION_KEY)) || [];
             } catch {
@@ -763,8 +861,12 @@
             }
 
             activeSessionId = sessions[0]?.id || null;
-            renderHistory();
-            renderChat();
+            if (startFresh) {
+                createSession();
+            } else {
+                renderHistory();
+                renderChat();
+            }
         }
 
         function renderHistory() {
@@ -925,7 +1027,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        model: "llama-3.3-70b-versatile",
+                        model: "llama-3.1-8b-instant",
                         messages: [
                             {
                                 role: "system",
@@ -1053,6 +1155,17 @@
             recognition.start();
         }
 
+        function playOpeningAnimation() {
+            const opening = document.getElementById("opening-screen");
+            if (!opening) return;
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const holdTime = reducedMotion ? 250 : 1200;
+            setTimeout(() => {
+                opening.classList.add("is-leaving");
+                setTimeout(() => opening.remove(), 450);
+            }, holdTime);
+        }
+
         document.getElementById("open-sidebar").onclick = openSidebar;
         document.getElementById("close-sidebar").onclick = closeSidebar;
         scrim.onclick = closeSidebar;
@@ -1086,6 +1199,7 @@
         initTheme();
         loadSessions();
         loadBERT();
+        playOpeningAnimation();
     </script>
 </body>
 </html>
