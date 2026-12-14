@@ -710,8 +710,7 @@
 
         function initTheme() {
             const saved = localStorage.getItem(THEME_KEY);
-            const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-            setTheme(saved || preferred);
+            setTheme(saved || "light");
         }
 
         function openSidebar() {
