@@ -140,11 +140,11 @@
                     const lname = document.getElementById('lastName').value;
                     await userCred.user.updateProfile({ displayName: fname + " " + lname });
                     sessionStorage.setItem("internbot_start_fresh", "1");
-                    window.location.href = "chat.html";
+                    window.location.href = "chat.html?v=20261214";
                 } else {
                     await auth.signInWithEmailAndPassword(email, pass);
                     sessionStorage.setItem("internbot_start_fresh", "1");
-                    window.location.href = "chat.html";
+                    window.location.href = "chat.html?v=20261214";
                 }
             } catch (err) {
                 alert(err.message);
@@ -155,7 +155,7 @@
             try {
                 await auth.signInWithPopup(provider);
                 sessionStorage.setItem("internbot_start_fresh", "1");
-                window.location.href = "chat.html";
+                window.location.href = "chat.html?v=20261214";
             } catch (err) {
                 alert("Google Error: " + err.message);
             }

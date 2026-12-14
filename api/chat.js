@@ -10,6 +10,11 @@ export default async function handler(req, res) {
         });
     }
 
+    const requestBody = {
+        ...req.body,
+        model: process.env.GROQ_MODEL || "llama-3.1-8b-instant"
+    };
+
     try {
         const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
@@ -17,7 +22,7 @@ export default async function handler(req, res) {
                 "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify(req.body),
+            body: JSON.stringify(requestBody),
         });
 
         const data = await response.json();
