@@ -19,6 +19,18 @@ export default async function handler(req, res) {
     }
 
     try {
+        const { task, ...groqBody } = req.body;
+        const titleRequest = task === "title";
+        const messages = titleRequest
+            ? [
+                {
+                    role: "system",
+                    content: "Create a concise 3-6 word chat title from the user's first message. Correct obvious spelling and capitalization. Output only the title, with no quotes or punctuation."
+                },
+                ...(groqBody.messages || [])
+            ]
+            : groqBody.messages;
+
         const response = await fetch(
             "https://api.groq.com/openai/v1/chat/completions",
             {
@@ -28,7 +40,8 @@ export default async function handler(req, res) {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    ...req.body,
+                    ...groqBody,
+                    messages,
                     model: GROQ_MODEL
                 })
             }
