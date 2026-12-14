@@ -274,10 +274,23 @@
       box-shadow: inset 0 0 0 1px #e5e5e5;
     }
     .template-preview.modern { border-top: 12px solid #de7045; }
-    .template-preview.elegant { border-top: 12px solid #1f2937; }
-    .template-preview.creative { border-top: 12px solid #8b5cf6; background: linear-gradient(135deg, #fff 60%, #f3e8ff); }
-    .template-preview.minimal { border-top: 12px solid #d1d5db; background: linear-gradient(#fff 0 45%, #f8fafc 45%); }
-    .template-preview.executive { border-top: 12px solid #1f2937; background: linear-gradient(#1f2937 0 24%, #fff 24%); }
+    .template-preview.elegant {
+      border: 8px solid #fff;
+      outline: 1px solid #d1d5db;
+      background: radial-gradient(circle at 50% 25%, #f3f4f6 0 8%, transparent 9%), #fff;
+    }
+    .template-preview.creative {
+      border-left: 26px solid #8b5cf6;
+      background: linear-gradient(135deg, #fff 60%, #f3e8ff);
+    }
+    .template-preview.minimal {
+      border-top: 3px solid #374151;
+      background: linear-gradient(#fff 0 35%, #f8fafc 35%);
+    }
+    .template-preview.executive {
+      border-top: 24px solid #1f2937;
+      background: linear-gradient(#1f2937 0 24%, #fff 24%);
+    }
     .template-name { font-size: 11px; font-weight: 700; text-transform: capitalize; }
 
     .preview-pane {
@@ -318,25 +331,144 @@
       --resume-accent: #de7045;
       --resume-heading-weight: 700;
     }
-    .resume-page.modern { border-top: 8px solid var(--resume-accent); }
-    .resume-page.elegant { font-family: "Libre Baskerville", Georgia, serif; border-top: 8px solid #1f2937; }
+    .resume-page.modern {
+      border-top: 8px solid var(--resume-accent);
+    }
+    .resume-page.elegant {
+      font-family: "Libre Baskerville", Georgia, serif;
+      border: 1px solid #d1d5db;
+      outline: 8px solid #f3f4f6;
+      outline-offset: -10px;
+    }
+    .resume-page.elegant .resume-name,
+    .resume-page.elegant .resume-title,
+    .resume-page.elegant .resume-contact {
+      text-align: center;
+      justify-content: center;
+    }
+    .resume-page.elegant .resume-name {
+      padding-top: 8mm;
+      letter-spacing: .02em;
+    }
+    .resume-page.elegant .resume-summary {
+      padding: 12px 18px;
+      border-top: 1px solid #d1d5db;
+      border-bottom: 1px solid #d1d5db;
+      text-align: center;
+    }
+    .resume-page.elegant .resume-section h2 {
+      text-align: center;
+      border: 0;
+      letter-spacing: .18em;
+    }
     .resume-page.creative {
-      background: linear-gradient(135deg, #fff 0%, #fff 66%, #f5f3ff 100%);
-      border-top: 8px solid #8b5cf6;
+      display: grid;
+      grid-template-columns: 34% 66%;
+      column-gap: 14mm;
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--resume-accent) 13%, #fff) 0 34%, #fff 34%);
+      padding: 14mm;
+    }
+    .resume-page.creative > .resume-name,
+    .resume-page.creative > .resume-title,
+    .resume-page.creative > .resume-contact {
+      grid-column: 1;
+    }
+    .resume-page.creative > .resume-name {
+      margin-top: 8mm;
+      font-size: 2.1em;
+      overflow-wrap: anywhere;
+    }
+    .resume-page.creative > .resume-title {
+      margin-top: 8px;
+    }
+    .resume-page.creative > .resume-contact {
+      display: grid;
+      gap: 7px;
+      margin-top: 16px;
+      padding-right: 8mm;
+    }
+    .resume-page.creative > .resume-summary,
+    .resume-page.creative > .resume-section {
+      grid-column: 2;
+    }
+    .resume-page.creative > .resume-summary {
+      margin-top: 8mm;
+    }
+    .resume-page.creative .resume-section h2 {
+      border: 0;
+      border-left: 4px solid var(--resume-accent);
+      padding: 3px 0 3px 10px;
+    }
+    .resume-page.creative .resume-skills {
+      grid-template-columns: 1fr;
     }
     .resume-page.minimal {
-      padding: 22mm 20mm;
+      padding: 22mm 24mm;
       border-top: 2px solid #d1d5db;
     }
-    .resume-page.executive {
-      padding-top: 14mm;
-      border-top: 18px solid #1f2937;
+    .resume-page.minimal .resume-name {
+      font-size: 2.7em;
+      font-weight: 500;
+      letter-spacing: -.06em;
     }
-    .resume-page.executive .resume-name {
+    .resume-page.minimal .resume-title {
+      margin-bottom: 18px;
+      color: #374151;
+      font-weight: 500;
+    }
+    .resume-page.minimal .resume-section {
+      margin-top: 24px;
+    }
+    .resume-page.minimal .resume-section h2 {
+      border: 0;
+      color: #374151;
+      font-size: .9em;
+      letter-spacing: .24em;
+    }
+    .resume-page.minimal .resume-summary {
+      max-width: 145mm;
+      margin: 24px 0;
+      padding-left: 12px;
+      border-left: 2px solid var(--resume-accent);
+    }
+    .resume-page.executive {
+      padding: 0 18mm 18mm;
+      border: 0;
+    }
+    .resume-page.executive > .resume-name {
+      margin: 0 -18mm;
+      padding: 14mm 18mm 0;
+      background: #1f2937;
+      color: #fff;
       letter-spacing: .08em;
       text-transform: uppercase;
     }
+    .resume-page.executive > .resume-title {
+      margin: 0 -18mm;
+      padding: 6px 18mm 12px;
+      background: #1f2937;
+      color: var(--resume-accent);
+    }
+    .resume-page.executive > .resume-contact {
+      margin: 0 -18mm 20px;
+      padding: 0 18mm 14mm;
+      background: #1f2937;
+      color: #d1d5db;
+    }
+    .resume-page.executive .resume-section h2 {
+      padding: 7px 10px;
+      border: 0;
+      background: #f3f4f6;
+      color: #1f2937;
+    }
     .resume-name { margin: 0; font-size: 2.35em; line-height: 1.15; letter-spacing: -.04em; font-weight: var(--resume-heading-weight); }
+    .resume-name,
+    .resume-title,
+    .resume-section h2,
+    .resume-skills strong {
+      font-style: normal;
+    }
     .resume-title { margin: 6px 0 12px; color: var(--resume-accent); font-size: 1.25em; font-weight: var(--resume-heading-weight); }
     .resume-contact { display: flex; flex-wrap: wrap; gap: 5px 14px; color: #5f6672; font-size: .92em; }
     .resume-summary { margin: 20px 0; font-size: 1em; line-height: 1.65; }
@@ -357,10 +489,16 @@
     .resume-skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .resume-skills strong { display: block; margin-bottom: 3px; color: var(--resume-accent); font-size: .85em; text-transform: uppercase; }
     .resume-skills span { font-size: 1em; }
-    .resume-page.elegant .resume-title, .resume-page.elegant .resume-skills strong { color: #1f2937; }
-    .resume-page.creative .resume-title, .resume-page.creative .resume-skills strong { color: #7c3aed; }
-    .resume-page.minimal .resume-title, .resume-page.minimal .resume-skills strong { color: #374151; }
-    .resume-page.executive .resume-title, .resume-page.executive .resume-skills strong { color: #1f2937; }
+    .resume-page.elegant .resume-title,
+    .resume-page.elegant .resume-skills strong,
+    .resume-page.creative .resume-title,
+    .resume-page.creative .resume-skills strong,
+    .resume-page.minimal .resume-title,
+    .resume-page.minimal .resume-skills strong,
+    .resume-page.executive .resume-title,
+    .resume-page.executive .resume-skills strong {
+      color: var(--resume-accent);
+    }
     .resume-list { margin: 6px 0 0; padding-left: 18px; font-size: 11px; }
 
     .style-grid {
@@ -472,21 +610,21 @@
 
     const DEFAULT_RESUME = {
       personal: {
-        name: "Sujal J",
-        title: "B.E. CSE (AI-ML) Student",
-        phone: "9876543210",
-        email: "sujal@example.com",
-        linkedin: "linkedin.com/in/sujal",
-        location: "Mysuru, India"
+        name: "Aarav Mehta",
+        title: "Product Designer & Frontend Developer",
+        phone: "+91 90000 12345",
+        email: "aarav.mehta@example.com",
+        linkedin: "linkedin.com/in/aarav-mehta",
+        location: "Bengaluru, India"
       },
-      summary: "Passionate AI/ML student experienced in building real-world projects.",
-      education: [{ school: "ATME College of Engineering", degree: "B.E - CSE (AI-ML)", from: "2022", to: "2026" }],
-      skills: { technical: ["Python", "TensorFlow"], frameworks: ["React", "Next.js", "Firebase"], soft: ["Leadership", "Teamwork"] },
-      projects: [{ title: "EduBot", description: "AI chatbot for VTU students", tools: ["Python", "LangChain"], from: "2023", to: "2024" }],
-      certifications: [{ title: "Building LLMs", org: "Google AI" }],
-      languages: ["English", "Kannada"],
-      achievements: [],
-      hobbies: [],
+      summary: "Design-minded frontend developer who turns complex product ideas into clear, accessible experiences. Comfortable across research, prototyping, design systems, and modern React interfaces.",
+      education: [{ school: "National Institute of Technology, Bengaluru", degree: "B.Tech — Computer Science", from: "2021", to: "2025" }],
+      skills: { technical: ["JavaScript", "React", "TypeScript"], frameworks: ["Figma", "Next.js", "Tailwind CSS"], soft: ["Product thinking", "Collaboration"] },
+      projects: [{ title: "Orbit Learning", description: "A responsive learning dashboard with personalized study plans and progress analytics.", tools: ["React", "Figma", "Firebase"], from: "2024", to: "2025" }],
+      certifications: [{ title: "UX Design Professional", org: "Design Academy" }],
+      languages: ["English", "Hindi"],
+      achievements: ["Finalist — National Product Design Challenge 2024"],
+      hobbies: ["Photography", "Urban sketching"],
       references: []
     };
 
@@ -601,7 +739,7 @@
       const [exporting, setExporting] = useState(false);
       const [resume, setResume] = useState(() => {
         try {
-          return JSON.parse(localStorage.getItem("internbot_resume")) || DEFAULT_RESUME;
+          return JSON.parse(localStorage.getItem("internbot_resume_v2")) || DEFAULT_RESUME;
         } catch {
           return DEFAULT_RESUME;
         }
@@ -614,7 +752,7 @@
       }, [theme]);
 
       useEffect(() => {
-        localStorage.setItem("internbot_resume", JSON.stringify(resume));
+        localStorage.setItem("internbot_resume_v2", JSON.stringify(resume));
       }, [resume]);
 
       useEffect(() => {
