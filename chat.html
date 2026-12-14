@@ -842,11 +842,6 @@
         }
 
         function loadSessions() {
-            const params = new URLSearchParams(window.location.search);
-            const startFresh = params.get("fresh") === "1"
-                || sessionStorage.getItem("internbot_start_fresh") === "1";
-            sessionStorage.removeItem("internbot_start_fresh");
-
             try {
                 sessions = JSON.parse(localStorage.getItem(SESSION_KEY)) || [];
             } catch {
@@ -867,12 +862,7 @@
             }
 
             activeSessionId = sessions[0]?.id || null;
-            if (startFresh) {
-                createSession();
-            } else {
-                renderHistory();
-                renderChat();
-            }
+            createSession();
         }
 
         function renderHistory() {
