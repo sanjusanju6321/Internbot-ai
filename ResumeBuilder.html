@@ -255,7 +255,7 @@
       font-weight: 600;
     }
     .chip button { padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
-    .template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .template-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .template-card {
       padding: 10px;
       border: 1px solid var(--line);
@@ -276,6 +276,8 @@
     .template-preview.modern { border-top: 12px solid #de7045; }
     .template-preview.elegant { border-top: 12px solid #1f2937; }
     .template-preview.creative { border-top: 12px solid #8b5cf6; background: linear-gradient(135deg, #fff 60%, #f3e8ff); }
+    .template-preview.minimal { border-top: 12px solid #d1d5db; background: linear-gradient(#fff 0 45%, #f8fafc 45%); }
+    .template-preview.executive { border-top: 12px solid #1f2937; background: linear-gradient(#1f2937 0 24%, #fff 24%); }
     .template-name { font-size: 11px; font-weight: 700; text-transform: capitalize; }
 
     .preview-pane {
@@ -313,36 +315,110 @@
       box-shadow: 0 18px 45px rgba(31, 41, 55, .16);
       font-family: Arial, sans-serif;
       line-height: 1.45;
+      --resume-accent: #de7045;
+      --resume-heading-weight: 700;
     }
-    .resume-page.modern { border-top: 8px solid #de7045; }
+    .resume-page.modern { border-top: 8px solid var(--resume-accent); }
     .resume-page.elegant { font-family: "Libre Baskerville", Georgia, serif; border-top: 8px solid #1f2937; }
     .resume-page.creative {
       background: linear-gradient(135deg, #fff 0%, #fff 66%, #f5f3ff 100%);
       border-top: 8px solid #8b5cf6;
     }
-    .resume-name { margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -.04em; }
-    .resume-title { margin: 6px 0 12px; color: #de7045; font-size: 15px; font-weight: 700; }
-    .resume-contact { display: flex; flex-wrap: wrap; gap: 5px 14px; color: #5f6672; font-size: 11px; }
-    .resume-summary { margin: 20px 0; font-size: 12px; line-height: 1.65; }
+    .resume-page.minimal {
+      padding: 22mm 20mm;
+      border-top: 2px solid #d1d5db;
+    }
+    .resume-page.executive {
+      padding-top: 14mm;
+      border-top: 18px solid #1f2937;
+    }
+    .resume-page.executive .resume-name {
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .resume-name { margin: 0; font-size: 2.35em; line-height: 1.15; letter-spacing: -.04em; font-weight: var(--resume-heading-weight); }
+    .resume-title { margin: 6px 0 12px; color: var(--resume-accent); font-size: 1.25em; font-weight: var(--resume-heading-weight); }
+    .resume-contact { display: flex; flex-wrap: wrap; gap: 5px 14px; color: #5f6672; font-size: .92em; }
+    .resume-summary { margin: 20px 0; font-size: 1em; line-height: 1.65; }
     .resume-section { margin-top: 18px; }
     .resume-section h2 {
       margin: 0 0 9px;
       padding-bottom: 5px;
       border-bottom: 1px solid #d7dbe0;
       color: #22272e;
-      font-size: 13px;
+      font-size: 1.08em;
+      font-weight: var(--resume-heading-weight);
       letter-spacing: .08em;
       text-transform: uppercase;
     }
-    .resume-item { margin: 0 0 10px; font-size: 11px; }
+    .resume-item { margin: 0 0 10px; font-size: 1em; }
     .resume-item strong { color: #1f2937; }
-    .resume-meta { color: #697180; font-size: 10px; }
+    .resume-meta { color: #697180; font-size: .85em; }
     .resume-skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .resume-skills strong { display: block; margin-bottom: 3px; color: #de7045; font-size: 10px; text-transform: uppercase; }
-    .resume-skills span { font-size: 11px; }
+    .resume-skills strong { display: block; margin-bottom: 3px; color: var(--resume-accent); font-size: .85em; text-transform: uppercase; }
+    .resume-skills span { font-size: 1em; }
     .resume-page.elegant .resume-title, .resume-page.elegant .resume-skills strong { color: #1f2937; }
     .resume-page.creative .resume-title, .resume-page.creative .resume-skills strong { color: #7c3aed; }
+    .resume-page.minimal .resume-title, .resume-page.minimal .resume-skills strong { color: #374151; }
+    .resume-page.executive .resume-title, .resume-page.executive .resume-skills strong { color: #1f2937; }
     .resume-list { margin: 6px 0 0; padding-left: 18px; font-size: 11px; }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .style-control {
+      display: grid;
+      gap: 7px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel-soft);
+    }
+    .style-control.full { grid-column: 1 / -1; }
+    .style-control label { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .style-control select {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+    }
+    .style-control input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .style-control input[type="color"] {
+      width: 100%;
+      height: 38px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    .style-value { color: var(--accent); font-size: 11px; font-weight: 700; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .toggle {
+      width: 42px;
+      height: 24px;
+      padding: 3px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--line);
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .toggle::after {
+      content: "";
+      display: block;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform .15s ease;
+    }
+    .toggle.active { background: var(--accent); }
+    .toggle.active::after { transform: translateX(18px); }
 
     .toast {
       position: fixed;
@@ -374,6 +450,7 @@
       .field-grid { grid-template-columns: 1fr; }
       .field.full { grid-column: auto; }
       .template-grid { grid-template-columns: 1fr 1fr; }
+      .style-grid { grid-template-columns: 1fr; }
       .preview-head { align-items: flex-start; }
       .preview-actions { flex-wrap: wrap; justify-content: flex-end; }
       .preview-scroll { padding: 12px; overflow-x: auto; }
@@ -419,7 +496,8 @@
       ["skills", "Skills"],
       ["projects", "Projects"],
       ["extras", "Extras"],
-      ["template", "Template"]
+      ["template", "Template"],
+      ["style", "Style"]
     ];
 
     function Logo() {
@@ -497,6 +575,27 @@
       const previewRef = useRef(null);
       const [activeTab, setActiveTab] = useState("profile");
       const [template, setTemplate] = useState("modern");
+      const [resumeStyle, setResumeStyle] = useState(() => {
+        try {
+          return JSON.parse(localStorage.getItem("internbot_resume_style")) || {
+            fontFamily: "Arial, sans-serif",
+            fontSize: 11,
+            lineHeight: 1.45,
+            headingWeight: 700,
+            italic: false,
+            accentColor: "#de7045"
+          };
+        } catch {
+          return {
+            fontFamily: "Arial, sans-serif",
+            fontSize: 11,
+            lineHeight: 1.45,
+            headingWeight: 700,
+            italic: false,
+            accentColor: "#de7045"
+          };
+        }
+      });
       const [theme, setTheme] = useState(() => localStorage.getItem("resume_theme") || "light");
       const [toast, setToast] = useState("");
       const [exporting, setExporting] = useState(false);
@@ -517,6 +616,10 @@
       useEffect(() => {
         localStorage.setItem("internbot_resume", JSON.stringify(resume));
       }, [resume]);
+
+      useEffect(() => {
+        localStorage.setItem("internbot_resume_style", JSON.stringify(resumeStyle));
+      }, [resumeStyle]);
 
       const showToast = message => {
         setToast(message);
@@ -696,12 +799,56 @@
         <div className="section">
           <SectionHeader title="Choose a template" copy="Every template uses the same live resume data." />
           <div className="template-grid">
-            {["modern", "elegant", "creative"].map(name => (
+            {["modern", "elegant", "creative", "minimal", "executive"].map(name => (
               <button className={`template-card${template === name ? " active" : ""}`} key={name} onClick={() => setTemplate(name)}>
                 <div className={`template-preview ${name}`} />
                 <span className="template-name">{name}</span>
               </button>
             ))}
+          </div>
+        </div>
+      );
+
+      const renderStyle = () => (
+        <div className="section">
+          <SectionHeader title="Typography & emphasis" copy="Fine-tune the resume without changing your content." />
+          <div className="style-grid">
+            <div className="style-control full">
+              <label>Font family</label>
+              <select value={resumeStyle.fontFamily} onChange={e => setResumeStyle({ ...resumeStyle, fontFamily: e.target.value })}>
+                <option value="Arial, sans-serif">Arial — clean & universal</option>
+                <option value="'DM Sans', sans-serif">DM Sans — modern</option>
+                <option value="Georgia, serif">Georgia — classic</option>
+                <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville — editorial</option>
+              </select>
+            </div>
+            <div className="style-control">
+              <label>Font size <span className="style-value">{resumeStyle.fontSize}px</span></label>
+              <input type="range" min="9" max="14" step="1" value={resumeStyle.fontSize} onChange={e => setResumeStyle({ ...resumeStyle, fontSize: Number(e.target.value) })}/>
+            </div>
+            <div className="style-control">
+              <label>Line height <span className="style-value">{resumeStyle.lineHeight.toFixed(2)}</span></label>
+              <input type="range" min="1.25" max="1.8" step=".05" value={resumeStyle.lineHeight} onChange={e => setResumeStyle({ ...resumeStyle, lineHeight: Number(e.target.value) })}/>
+            </div>
+            <div className="style-control">
+              <label>Heading weight</label>
+              <select value={resumeStyle.headingWeight} onChange={e => setResumeStyle({ ...resumeStyle, headingWeight: Number(e.target.value) })}>
+                <option value="500">Medium</option>
+                <option value="600">Semi bold</option>
+                <option value="700">Bold</option>
+                <option value="800">Extra bold</option>
+              </select>
+            </div>
+            <div className="style-control">
+              <label>Accent color</label>
+              <input type="color" value={resumeStyle.accentColor} onChange={e => setResumeStyle({ ...resumeStyle, accentColor: e.target.value })}/>
+            </div>
+            <div className="style-control full">
+              <div className="toggle-row">
+                <label>Italic body text</label>
+                <button className={`toggle${resumeStyle.italic ? " active" : ""}`} onClick={() => setResumeStyle({ ...resumeStyle, italic: !resumeStyle.italic })} aria-label="Toggle italic body text"/>
+              </div>
+            </div>
           </div>
         </div>
       );
@@ -712,11 +859,23 @@
         if (activeTab === "projects") return renderProjects();
         if (activeTab === "extras") return renderExtras();
         if (activeTab === "template") return renderTemplate();
+        if (activeTab === "style") return renderStyle();
         return renderProfile();
       };
 
       const page = (
-        <div ref={previewRef} className={`resume-page ${template}`}>
+        <div
+          ref={previewRef}
+          className={`resume-page ${template}`}
+          style={{
+            fontFamily: resumeStyle.fontFamily,
+            fontSize: `${resumeStyle.fontSize}px`,
+            lineHeight: resumeStyle.lineHeight,
+            fontStyle: resumeStyle.italic ? "italic" : "normal",
+            "--resume-accent": resumeStyle.accentColor,
+            "--resume-heading-weight": resumeStyle.headingWeight
+          }}
+        >
           <h1 className="resume-name">{resume.personal.name || "Your Name"}</h1>
           <div className="resume-title">{resume.personal.title}</div>
           <div className="resume-contact">
