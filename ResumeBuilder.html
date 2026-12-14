@@ -318,6 +318,15 @@
         radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 32%),
         var(--panel-soft);
     }
+    .resume-scale-shell {
+      position: relative;
+      margin: 0 auto;
+    }
+    .resume-scale-shell .resume-page {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
     .resume-page {
       width: 210mm;
       min-height: 297mm;
@@ -583,6 +592,7 @@
     @media (max-width: 620px) {
       .topbar { padding: 0 12px; }
       .brand-subtitle, .ghost-btn span { display: none; }
+      .brand-title { font-size: 15px; }
       .workspace { padding: 12px; gap: 12px; }
       .editor, .preview-pane { border-radius: 14px; }
       .field-grid { grid-template-columns: 1fr; }
@@ -591,7 +601,7 @@
       .style-grid { grid-template-columns: 1fr; }
       .preview-head { align-items: flex-start; }
       .preview-actions { flex-wrap: wrap; justify-content: flex-end; }
-      .preview-scroll { padding: 12px; overflow-x: auto; }
+      .preview-scroll { padding: 12px; overflow-x: hidden; }
       .resume-page { width: 210mm; }
     }
     @media print {
@@ -737,6 +747,8 @@
       const [theme, setTheme] = useState(() => localStorage.getItem("resume_theme") || "light");
       const [toast, setToast] = useState("");
       const [exporting, setExporting] = useState(false);
+      const [previewScale, setPreviewScale] = useState(1);
+      const [previewHeight, setPreviewHeight] = useState(1123);
       const [resume, setResume] = useState(() => {
         try {
           return JSON.parse(localStorage.getItem("internbot_resume_v2")) || DEFAULT_RESUME;
@@ -758,6 +770,28 @@
       useEffect(() => {
         localStorage.setItem("internbot_resume_style", JSON.stringify(resumeStyle));
       }, [resumeStyle]);
+
+      useEffect(() => {
+        const updateScale = () => {
+          const available = Math.max(280, window.innerWidth - 48);
+          setPreviewScale(Math.min(1, available / 794));
+        };
+        updateScale();
+        window.addEventListener("resize", updateScale);
+        return () => window.removeEventListener("resize", updateScale);
+      }, []);
+
+      useEffect(() => {
+        const node = previewRef.current;
+        if (!node) return;
+        const updateHeight = () => setPreviewHeight(node.scrollHeight * previewScale);
+        updateHeight();
+        const observer = typeof ResizeObserver !== "undefined"
+          ? new ResizeObserver(updateHeight)
+          : null;
+        observer?.observe(node);
+        return () => observer?.disconnect();
+      }, [previewScale, resume, template, resumeStyle]);
 
       const showToast = message => {
         setToast(message);
@@ -808,12 +842,15 @@
         if (!previewRef.current) return;
         setExporting(true);
         try {
+          const originalTransform = previewRef.current.style.transform;
+          previewRef.current.style.transform = "none";
           const canvas = await html2canvas(previewRef.current, {
             scale: 2,
             useCORS: true,
             backgroundColor: "#ffffff",
             windowWidth: 794
           });
+          previewRef.current.style.transform = originalTransform;
           const pdf = new jspdf.jsPDF("p", "mm", "a4");
           const width = pdf.internal.pageSize.getWidth();
           const height = canvas.height * width / canvas.width;
@@ -824,6 +861,11 @@
           console.error(error);
           showToast("PDF export failed");
         } finally {
+          if (previewRef.current) {
+            previewRef.current.style.transform = previewScale < 1
+              ? `scale(${previewScale})`
+              : "none";
+          }
           setExporting(false);
         }
       };
@@ -1003,17 +1045,23 @@
 
       const page = (
         <div
-          ref={previewRef}
-          className={`resume-page ${template}`}
-          style={{
-            fontFamily: resumeStyle.fontFamily,
-            fontSize: `${resumeStyle.fontSize}px`,
-            lineHeight: resumeStyle.lineHeight,
-            fontStyle: resumeStyle.italic ? "italic" : "normal",
-            "--resume-accent": resumeStyle.accentColor,
-            "--resume-heading-weight": resumeStyle.headingWeight
-          }}
+          className="resume-scale-shell"
+          style={{ width: `${794 * previewScale}px`, height: `${previewHeight}px` }}
         >
+          <div
+            ref={previewRef}
+            className={`resume-page ${template}`}
+            style={{
+              fontFamily: resumeStyle.fontFamily,
+              fontSize: `${resumeStyle.fontSize}px`,
+              lineHeight: resumeStyle.lineHeight,
+              fontStyle: resumeStyle.italic ? "italic" : "normal",
+              transform: previewScale < 1 ? `scale(${previewScale})` : "none",
+              transformOrigin: "top left",
+              "--resume-accent": resumeStyle.accentColor,
+              "--resume-heading-weight": resumeStyle.headingWeight
+            }}
+          >
           <h1 className="resume-name">{resume.personal.name || "Your Name"}</h1>
           <div className="resume-title">{resume.personal.title}</div>
           <div className="resume-contact">
@@ -1053,6 +1101,7 @@
           {resume.references?.length > 0 && <section className="resume-section"><h2>References</h2>{resume.references.map((item, i) => (
             <p className="resume-item" key={i}><strong>{item.name}</strong> · {item.contact}</p>
           ))}</section>}
+          </div>
         </div>
       );
 
