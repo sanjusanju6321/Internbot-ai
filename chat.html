@@ -696,6 +696,11 @@
             }
         }
     </style>
+    <!-- Markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<!-- HTML sanitization for AI responses -->
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
 </head>
 <body>
     <div class="opening-screen" id="opening-screen" aria-label="Opening InternBot">
@@ -950,15 +955,23 @@
             return bubble;
         }
 
-        function formatText(text) {
-            const escaped = text
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
-            return escaped
-                .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-                .replace(/\n/g, "<br>");
-        }
+        
+function formatText(text) {
+    // Normalize escaped Markdown separators and line breaks
+    const normalized = String(text)
+        .replace(/\\\|/g, "|")
+        .replace(/\\\r?\n/g, "\n");
+
+    // Parse complete Markdown, including tables and code blocks
+    const html = marked.parse(normalized, {
+        gfm: true,
+        breaks: true
+    });
+
+    // Sanitize generated HTML before rendering
+    return DOMPurify.sanitize(html);
+}
+
 
         function scrollToBottom() {
             requestAnimationFrame(() => {
