@@ -1,394 +1,806 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>AI Resume Builder — Final</title>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f5">
+  <title>InternBot — AI Resume Builder</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap');
 
-    <!-- Tailwind -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    :root {
+      color-scheme: light;
+      --bg: #faf8f5;
+      --panel: #ffffff;
+      --panel-soft: #f7f1ec;
+      --text: #24211f;
+      --muted: #746e69;
+      --line: #eadfd7;
+      --accent: #de7045;
+      --accent-hover: #c95d35;
+      --accent-soft: #fce9de;
+      --shadow: 0 18px 55px rgba(64, 43, 32, .10);
+      --logo-a: #f08a62;
+      --logo-b: #de7045;
+      --logo-c: #7d321a;
+      --logo-core: #faf8f5;
+    }
 
-    <!-- React + Babel -->
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #090a08;
+      --panel: #151713;
+      --panel-soft: #20231d;
+      --text: #f5f5f6;
+      --muted: #a9ada4;
+      --line: #30342b;
+      --accent: #a3e635;
+      --accent-hover: #b7f34b;
+      --accent-soft: #263419;
+      --shadow: 0 18px 55px rgba(0, 0, 0, .35);
+      --logo-a: #d8ff86;
+      --logo-b: #a3e635;
+      --logo-c: #4f7315;
+      --logo-core: #090a08;
+    }
 
-    <!-- PDF libs -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; }
 
-    <style>
-      /* ensure crisp print colors */
-      @media print {
-        body { -webkit-print-color-adjust: exact; }
-      }
-    </style>
-  </head>
+    .shell { min-height: 100vh; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; }
+    .brand-logo { width: 34px; height: 34px; filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--logo-b) 28%, transparent)); }
+    .brand-title { font-size: 18px; }
+    .brand-subtitle { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn, .ghost-btn, .primary-btn, .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease, border .15s ease;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: transparent;
+    }
+    .icon-btn:hover { background: var(--panel-soft); color: var(--accent); }
+    .ghost-btn, .secondary-btn {
+      min-height: 38px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .ghost-btn:hover, .secondary-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .primary-btn {
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .primary-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .primary-btn:disabled { opacity: .55; cursor: wait; transform: none; }
 
-  <body class="bg-gray-50">
-    <div id="root" class="min-h-screen"></div>
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(330px, 440px) minmax(0, 1fr);
+      gap: 22px;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+    .editor, .preview-pane {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .editor { overflow: hidden; }
+    .editor-head {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .editor-title { margin: 0; font-size: 22px; letter-spacing: -.035em; }
+    .editor-copy { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .tabs {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      padding: 8px 11px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab:hover { background: var(--panel-soft); color: var(--text); }
+    .tab.active { background: var(--accent-soft); color: var(--accent); }
+    .editor-body {
+      max-height: calc(100vh - 210px);
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .section { display: grid; gap: 14px; }
+    .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: 0;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+      transition: border .15s ease, box-shadow .15s ease;
+    }
+    .field input, .field select { height: 40px; padding: 0 11px; }
+    .field textarea { resize: vertical; padding: 10px 11px; line-height: 1.55; }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+    .summary-wrap { position: relative; }
+    .summary-wrap textarea { min-height: 112px; padding-bottom: 46px; }
+    .generate-btn {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-soft);
+    }
+    .card-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .card-index { color: var(--accent); font-size: 11px; font-weight: 700; }
+    .remove-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .remove-btn:hover { color: #dc2626; }
+    .add-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .add-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .chip button { padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+    .template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .template-card {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      cursor: pointer;
+      text-align: left;
+    }
+    .template-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 10%, transparent); }
+    .template-preview {
+      height: 82px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px #e5e5e5;
+    }
+    .template-preview.modern { border-top: 12px solid #de7045; }
+    .template-preview.elegant { border-top: 12px solid #1f2937; }
+    .template-preview.creative { border-top: 12px solid #8b5cf6; background: linear-gradient(135deg, #fff 60%, #f3e8ff); }
+    .template-name { font-size: 11px; font-weight: 700; text-transform: capitalize; }
 
-    <script type="text/babel">
-      const { useState, useRef } = React;
+    .preview-pane {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      overflow: hidden;
+      background: var(--panel-soft);
+    }
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .preview-head strong { font-size: 13px; }
+    .preview-head span { color: var(--muted); font-size: 11px; }
+    .preview-actions { display: flex; gap: 8px; }
+    .preview-scroll {
+      overflow: auto;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 32%),
+        var(--panel-soft);
+    }
+    .resume-page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 18mm;
+      background: #fff;
+      color: #1f2937;
+      box-shadow: 0 18px 45px rgba(31, 41, 55, .16);
+      font-family: Arial, sans-serif;
+      line-height: 1.45;
+    }
+    .resume-page.modern { border-top: 8px solid #de7045; }
+    .resume-page.elegant { font-family: "Libre Baskerville", Georgia, serif; border-top: 8px solid #1f2937; }
+    .resume-page.creative {
+      background: linear-gradient(135deg, #fff 0%, #fff 66%, #f5f3ff 100%);
+      border-top: 8px solid #8b5cf6;
+    }
+    .resume-name { margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -.04em; }
+    .resume-title { margin: 6px 0 12px; color: #de7045; font-size: 15px; font-weight: 700; }
+    .resume-contact { display: flex; flex-wrap: wrap; gap: 5px 14px; color: #5f6672; font-size: 11px; }
+    .resume-summary { margin: 20px 0; font-size: 12px; line-height: 1.65; }
+    .resume-section { margin-top: 18px; }
+    .resume-section h2 {
+      margin: 0 0 9px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #d7dbe0;
+      color: #22272e;
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .resume-item { margin: 0 0 10px; font-size: 11px; }
+    .resume-item strong { color: #1f2937; }
+    .resume-meta { color: #697180; font-size: 10px; }
+    .resume-skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .resume-skills strong { display: block; margin-bottom: 3px; color: #de7045; font-size: 10px; text-transform: uppercase; }
+    .resume-skills span { font-size: 11px; }
+    .resume-page.elegant .resume-title, .resume-page.elegant .resume-skills strong { color: #1f2937; }
+    .resume-page.creative .resume-title, .resume-page.creative .resume-skills strong { color: #7c3aed; }
+    .resume-list { margin: 6px 0 0; padding-left: 18px; font-size: 11px; }
 
-      /* Chip input for skills */
-      function ChipInput({ label, items = [], onChange }) {
-        const [input, setInput] = useState("");
-        const addChip = () => {
-          const v = input.trim();
-          if (!v) return setInput("");
-          if (!items.includes(v)) onChange([...items, v]);
-          setInput("");
-        };
-        const onKey = (e) => {
-          if (e.key === "Enter" || e.key === ",") {
-            e.preventDefault();
-            addChip();
-          }
-        };
-        return (
-          <div className="mb-3">
-            <label className="text-xs text-gray-600">{label}</label>
-            <div className="flex flex-wrap gap-2 mt-1 border rounded p-2 bg-gray-50">
-              {items.map((c, i) => (
-                <span key={i} className="flex items-center gap-1 bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full text-xs">
-                  {c}
-                  <button onClick={() => onChange(items.filter(x => x !== c))} className="text-[10px] text-red-500 font-bold">✕</button>
-                </span>
-              ))}
-              <input
-                placeholder="Type and press Enter..."
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={onKey}
-                onBlur={addChip}
-                className="flex-1 bg-transparent text-xs p-1 outline-none"
-              />
-            </div>
-          </div>
-        );
-      }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      font-weight: 600;
+      animation: toast-in .2s ease-out;
+    }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
-      /* Editable list for additional fields */
-      function EditableList({ title, items = [], onChange, placeholder }) {
-        const add = () => onChange([...(items || []), ""]);
-        const update = (idx, val) => {
-          const copy = [...items];
-          copy[idx] = val;
-          onChange(copy);
-        };
-        const remove = (idx) => {
-          const copy = [...items];
-          copy.splice(idx, 1);
-          onChange(copy.length ? copy : undefined); // remove section if empty
-        };
-        return (
-          <div className="mb-3 border p-2 rounded">
-            <div className="flex justify-between items-center mb-2">
-              <h4 className="text-sm font-semibold text-indigo-500">{title}</h4>
-            </div>
-            {(items || []).map((it, i) => (
-              <div key={i} className="flex gap-2 mb-2">
-                <input
-                  className="flex-1 border rounded p-1 text-sm"
-                  value={it}
-                  placeholder={placeholder || title}
-                  onChange={(e) => update(i, e.target.value)}
-                />
-                <button onClick={() => remove(i)} className="text-red-500 text-sm">✕</button>
-              </div>
-            ))}
-            <button onClick={add} className="text-xs text-indigo-600">+ Add</button>
-          </div>
-        );
-      }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .editor-body { max-height: none; }
+      .preview-scroll { padding: 18px; }
+      .resume-page { width: 210mm; transform-origin: top center; }
+    }
+    @media (max-width: 620px) {
+      .topbar { padding: 0 12px; }
+      .brand-subtitle, .ghost-btn span { display: none; }
+      .workspace { padding: 12px; gap: 12px; }
+      .editor, .preview-pane { border-radius: 14px; }
+      .field-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .template-grid { grid-template-columns: 1fr 1fr; }
+      .preview-head { align-items: flex-start; }
+      .preview-actions { flex-wrap: wrap; justify-content: flex-end; }
+      .preview-scroll { padding: 12px; overflow-x: auto; }
+      .resume-page { width: 210mm; }
+    }
+    @media print {
+      body { background: #fff; }
+      .topbar, .editor, .preview-head, .toast { display: none !important; }
+      .workspace, .preview-pane, .preview-scroll { display: block; margin: 0; padding: 0; border: 0; box-shadow: none; background: #fff; }
+      .resume-page { width: 210mm; min-height: 297mm; margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
 
-      function App() {
-        const previewRef = useRef(null);
-        const [template, setTemplate] = useState("modern");
-        const [resume, setResume] = useState(DEFAULT_RESUME);
-        const templates = {
-          modern: "bg-white text-gray-900",
-          elegant: "bg-gray-50 text-gray-800 font-serif",
-          creative: "bg-gradient-to-br from-yellow-50 via-pink-50 to-purple-100 text-gray-900"
-        };
+  <script type="text/babel">
+    const { useEffect, useRef, useState } = React;
 
-        /* generic nested update */
-        const updateField = (path, value) => {
-          const parts = path.split(".");
-          const copy = JSON.parse(JSON.stringify(resume));
-          let cur = copy;
-          for (let i = 0; i < parts.length - 1; i++) {
-            if (!cur[parts[i]]) cur[parts[i]] = {};
-            cur = cur[parts[i]];
-          }
-          cur[parts[parts.length - 1]] = value;
-          setResume(copy);
-        };
+    const DEFAULT_RESUME = {
+      personal: {
+        name: "Sujal J",
+        title: "B.E. CSE (AI-ML) Student",
+        phone: "9876543210",
+        email: "sujal@example.com",
+        linkedin: "linkedin.com/in/sujal",
+        location: "Mysuru, India"
+      },
+      summary: "Passionate AI/ML student experienced in building real-world projects.",
+      education: [{ school: "ATME College of Engineering", degree: "B.E - CSE (AI-ML)", from: "2022", to: "2026" }],
+      skills: { technical: ["Python", "TensorFlow"], frameworks: ["React", "Next.js", "Firebase"], soft: ["Leadership", "Teamwork"] },
+      projects: [{ title: "EduBot", description: "AI chatbot for VTU students", tools: ["Python", "LangChain"], from: "2023", to: "2024" }],
+      certifications: [{ title: "Building LLMs", org: "Google AI" }],
+      languages: ["English", "Kannada"],
+      achievements: [],
+      hobbies: [],
+      references: []
+    };
 
-        const addItem = (section, item) => {
-          const copy = JSON.parse(JSON.stringify(resume));
-          copy[section] = [...(copy[section] || []), item];
-          setResume(copy);
-        };
+    const TABS = [
+      ["profile", "Profile"],
+      ["education", "Education"],
+      ["skills", "Skills"],
+      ["projects", "Projects"],
+      ["extras", "Extras"],
+      ["template", "Template"]
+    ];
 
-        const addExtraField = (field) => {
-          const copy = JSON.parse(JSON.stringify(resume));
-          if (!copy[field]) copy[field] = [""];
-          setResume(copy);
-        };
+    function Logo() {
+      return (
+        <svg className="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M14 16c4-7 11-10 19-10 8 0 15 3 19 10l7 12-11 7-7-12H23l-9 7Z" fill="var(--logo-a)"/>
+          <path d="M50 16c7 4 10 11 10 19 0 8-3 15-10 19l-12 7-7-11 12-7V23l7-7Z" fill="var(--logo-b)"/>
+          <path d="M50 54c-4 7-11 10-19 10-8 0-15-3-19-10l-7-12 11-7 7 12h18l9-7Z" fill="var(--logo-c)"/>
+          <path d="M14 54c-7-4-10-11-10-19 0-8 3-15 10-19l12-7 7 11-12 7v20l-7 7Z" fill="var(--logo-a)"/>
+          <rect x="27" y="21" width="10" height="26" rx="3" fill="var(--logo-core)" stroke="var(--logo-b)" stroke-width="2"/>
+        </svg>
+      );
+    }
 
-        const updateExtra = (field, arr) => {
-          const copy = JSON.parse(JSON.stringify(resume));
-          if (arr === undefined) delete copy[field];
-          else copy[field] = arr;
-          setResume(copy);
-        };
+    function Field({ label, value, onChange, type = "text", placeholder = "", full = false, multiline = false }) {
+      const props = {
+        value: value || "",
+        onChange: e => onChange(e.target.value),
+        placeholder,
+        "aria-label": label
+      };
+      return (
+        <div className={`field${full ? " full" : ""}`}>
+          <label>{label}</label>
+          {multiline
+            ? <textarea {...props} rows="3" />
+            : <input {...props} type={type} />}
+        </div>
+      );
+    }
 
-        /* simple local AI stub producing a professional summary */
-        const generateProfessionalSummary = () => {
-          const name = resume.personal.name || "";
-          const title = resume.personal.title || "";
-          const skills = [...(resume.skills.technical || []), ...(resume.skills.frameworks || []), ...(resume.skills.soft || [])].slice(0,6).join(", ");
-          const projects = (resume.projects || []).map(p => p.title).slice(0,3).join(", ");
-          const education = (resume.education && resume.education[0] && resume.education[0].degree) ? resume.education[0].degree : "";
-          const summary = `${title} with experience in ${skills}${projects ? " — notable projects: " + projects : ""}. Strong academic background in ${education}. Ready to contribute to impactful projects and teams.`;
-          updateField("summary", summary);
-        };
+    function SectionHeader({ title, copy }) {
+      return (
+        <div className="section-heading">
+          <div><h2>{title}</h2><p>{copy}</p></div>
+        </div>
+      );
+    }
 
-        /* PDF export */
-        const exportPDF = async () => {
-          const el = previewRef.current;
-          if (!el) return alert("Preview area not ready");
-          try {
-            const canvas = await html2canvas(el, { scale: 3, useCORS: true, backgroundColor: "#ffffff", scrollY: -window.scrollY });
-            const imgData = canvas.toDataURL("image/png");
-            const pdf = new jspdf.jsPDF("p", "mm", "a4");
-            const pageWidth = pdf.internal.pageSize.getWidth();
-            const imgHeight = (canvas.height * pageWidth) / canvas.width;
-            let position = 0;
-            if (imgHeight <= pdf.internal.pageSize.getHeight()) {
-              pdf.addImage(imgData, "PNG", 0, 0, pageWidth, imgHeight);
-            } else {
-              // multi-page
-              let heightLeft = imgHeight;
-              let y = 0;
-              while (heightLeft > 0) {
-                pdf.addImage(imgData, "PNG", 0, y, pageWidth, imgHeight);
-                heightLeft -= pdf.internal.pageSize.getHeight();
-                if (heightLeft > 0) pdf.addPage();
-                y -= pdf.internal.pageSize.getHeight();
+    function ChipInput({ label, items = [], onChange }) {
+      const [draft, setDraft] = useState("");
+      const add = () => {
+        const value = draft.trim();
+        if (value && !items.includes(value)) onChange([...items, value]);
+        setDraft("");
+      };
+      return (
+        <div className="field full">
+          <label>{label}</label>
+          <input
+            value={draft}
+            placeholder="Type a skill and press Enter"
+            onChange={e => setDraft(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === "Enter" || e.key === ",") {
+                e.preventDefault();
+                add();
               }
-            }
-            pdf.save(`${resume.personal.name || "resume"}.pdf`);
-          } catch (err) {
-            console.error(err);
-            alert("PDF export failed — see console for details.");
-          }
-        };
-
-        return (
-          <div className="min-h-screen bg-slate-50 text-slate-900 p-6">
-            <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-6">
-              {/* Editor */}
-              <div className="bg-white p-4 rounded shadow space-y-4 overflow-auto">
-                <h1 className="text-xl font-bold text-indigo-500">AI Resume Builder</h1>
-
-                {/* Templates */}
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-semibold">Template:</span>
-                  <select value={template} onChange={e => setTemplate(e.target.value)} className="border p-1 rounded">
-                    {Object.keys(templates).map(t => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}
-                  </select>
-                </div>
-
-                {/* Contact */}
-                <div>
-                  <label className="block text-xs text-gray-500">Phone</label>
-                  <input value={resume.personal.phone || ""} onChange={e => updateField("personal.phone", e.target.value)} className="w-full border rounded p-2 mb-2" />
-                  <label className="block text-xs text-gray-500">Email</label>
-                  <input value={resume.personal.email || ""} onChange={e => updateField("personal.email", e.target.value)} className="w-full border rounded p-2 mb-2" />
-                  <label className="block text-xs text-gray-500">LinkedIn</label>
-                  <input value={resume.personal.linkedin || ""} onChange={e => updateField("personal.linkedin", e.target.value)} className="w-full border rounded p-2" />
-                </div>
-
-                {/* Name & Title */}
-                <label className="block">
-                  <span className="text-xs text-gray-500">Name</span>
-                  <input value={resume.personal.name} onChange={e => updateField("personal.name", e.target.value)} className="w-full border rounded p-2" />
-                </label>
-                <label className="block">
-                  <span className="text-xs text-gray-500">Title</span>
-                  <input value={resume.personal.title} onChange={e => updateField("personal.title", e.target.value)} className="w-full border rounded p-2" />
-                </label>
-
-                {/* Summary + AI button */}
-                <div className="relative">
-                  <label className="block text-xs text-gray-500">Professional Summary</label>
-                  <textarea value={resume.summary} onChange={e => updateField("summary", e.target.value)} rows={3} className="w-full border rounded p-2" />
-                  <button onClick={generateProfessionalSummary} className="absolute right-2 bottom-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded">Generate with AI</button>
-                </div>
-
-                {/* Education */}
-                <h3 className="font-semibold text-indigo-400 mt-4">Education</h3>
-                {resume.education.map((ed, idx) => (
-                  <div key={idx} className="border p-2 mb-2 rounded">
-                    <input value={ed.school} placeholder="School / College" className="w-full border rounded p-1 mb-1" onChange={e => { const c = [...resume.education]; c[idx].school = e.target.value; setResume({...resume, education: c}); }} />
-                    <input value={ed.degree} placeholder="Degree / Course" className="w-full border rounded p-1 mb-1" onChange={e => { const c = [...resume.education]; c[idx].degree = e.target.value; setResume({...resume, education: c}); }} />
-                    <div className="flex gap-2">
-                      <input value={ed.from} placeholder="From" className="w-24 border rounded p-1" onChange={e => { const c = [...resume.education]; c[idx].from = e.target.value; setResume({...resume, education: c}); }} />
-                      <input value={ed.to} placeholder="To" className="w-24 border rounded p-1" onChange={e => { const c = [...resume.education]; c[idx].to = e.target.value; setResume({...resume, education: c}); }} />
-                    </div>
-                  </div>
-                ))}
-                <button onClick={() => addItem("education", {school:"",degree:"",from:"",to:""})} className="text-xs text-indigo-600">+ Add Education</button>
-
-                {/* Skills */}
-                <h3 className="font-semibold text-indigo-400 mt-4">Skills</h3>
-                <ChipInput label="Technical Skills" items={resume.skills.technical} onChange={arr => updateField("skills.technical", arr)} />
-                <ChipInput label="Frameworks / Tools" items={resume.skills.frameworks} onChange={arr => updateField("skills.frameworks", arr)} />
-                <ChipInput label="Soft Skills" items={resume.skills.soft} onChange={arr => updateField("skills.soft", arr)} />
-
-                {/* Projects */}
-                <h3 className="font-semibold text-indigo-400 mt-4">Projects</h3>
-                {resume.projects.map((p, idx) => (
-                  <div key={idx} className="border p-2 mb-2 rounded">
-                    <input value={p.title} placeholder="Project Title" className="w-full border rounded p-1 mb-1" onChange={e => { const c = [...resume.projects]; c[idx].title = e.target.value; setResume({...resume, projects: c}); }} />
-                    <textarea value={p.description} placeholder="Short description" rows={2} className="w-full border rounded p-1 mb-1" onChange={e => { const c = [...resume.projects]; c[idx].description = e.target.value; setResume({...resume, projects: c}); }} />
-                    <input value={Array.isArray(p.tools) ? p.tools.join(", ") : p.tools} placeholder="Tools (comma separated)" className="w-full border rounded p-1 mb-1" onChange={e => { const c = [...resume.projects]; c[idx].tools = e.target.value; setResume({...resume, projects: c}); }} />
-                    <div className="flex gap-2">
-                      <input value={p.from} placeholder="From" className="w-24 border rounded p-1" onChange={e => { const c = [...resume.projects]; c[idx].from = e.target.value; setResume({...resume, projects: c}); }} />
-                      <input value={p.to} placeholder="To" className="w-24 border rounded p-1" onChange={e => { const c = [...resume.projects]; c[idx].to = e.target.value; setResume({...resume, projects: c}); }} />
-                    </div>
-                  </div>
-                ))}
-                <button onClick={() => addItem("projects", {title:"", description:"", tools:"", from:"", to:""})} className="text-xs text-indigo-600">+ Add Project</button>
-
-                {/* Certifications */}
-                <h3 className="font-semibold text-indigo-400 mt-4">Certifications</h3>
-                {resume.certifications.map((c, idx) => (
-                  <div key={idx} className="border p-2 mb-2 rounded">
-                    <input value={c.title} placeholder="Certification Title" className="w-full border rounded p-1 mb-1" onChange={e => { const cs = [...resume.certifications]; cs[idx].title = e.target.value; setResume({...resume, certifications: cs}); }} />
-                    <input value={c.org} placeholder="Issued By" className="w-full border rounded p-1" onChange={e => { const cs = [...resume.certifications]; cs[idx].org = e.target.value; setResume({...resume, certifications: cs}); }} />
-                  </div>
-                ))}
-                <button onClick={() => addItem("certifications", {title:"", org:""})} className="text-xs text-indigo-600">+ Add Certification</button>
-
-                {/* Add Extra Fields (creates editable input boxes) */}
-                <h3 className="font-semibold text-indigo-400 mt-4">Add Extra Fields</h3>
-                <div className="flex flex-wrap gap-2 text-xs mb-3">
-                  {["languages","achievements","hobbies","references"].map(f => (
-                    <button key={f} onClick={() => addExtraField(f)} className="border px-2 py-1 rounded hover:bg-indigo-100">+ {f.charAt(0).toUpperCase() + f.slice(1)}</button>
-                  ))}
-                </div>
-
-                {/* Render editable extra fields (exactly like other input groups) */}
-                {resume.languages && <EditableList title="Languages" items={resume.languages} onChange={arr => updateExtra("languages", arr)} placeholder="e.g. English" />}
-                {resume.achievements && <EditableList title="Achievements" items={resume.achievements} onChange={arr => updateExtra("achievements", arr)} placeholder="e.g. Won Hackathon 2024" />}
-                {resume.hobbies && <EditableList title="Hobbies" items={resume.hobbies} onChange={arr => updateExtra("hobbies", arr)} placeholder="e.g. Photography" />}
-
-                {/* References: structured name + contact */}
-                {resume.references && (
-                  <div className="mb-3 border p-2 rounded">
-                    <h4 className="text-sm font-semibold text-indigo-500">References</h4>
-                    {resume.references.map((r, i) => (
-                      <div key={i} className="mb-2 border rounded p-2">
-                        <div className="flex gap-2 mb-2">
-                          <input value={r.name} placeholder="Name" className="flex-1 border rounded p-1" onChange={e => { const copy = [...resume.references]; copy[i].name = e.target.value; setResume({...resume, references: copy}); }} />
-                          <input value={r.contact} placeholder="Contact" className="w-48 border rounded p-1" onChange={e => { const copy = [...resume.references]; copy[i].contact = e.target.value; setResume({...resume, references: copy}); }} />
-                        </div>
-                        <div className="flex justify-end">
-                          <button onClick={() => { const copy = [...resume.references]; copy.splice(i,1); setResume({...resume, references: copy.length ? copy : undefined}); }} className="text-xs text-red-500">Delete</button>
-                        </div>
-                      </div>
-                    ))}
-                    <button onClick={() => addItem("references", {name:"", contact:""})} className="text-xs text-indigo-600">+ Add Reference</button>
-                  </div>
-                )}
-
-                <div className="mt-4 flex gap-2">
-                  <button onClick={exportPDF} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Download PDF</button>
-                  <button onClick={() => { navigator.clipboard.writeText(JSON.stringify(resume)); alert("Resume JSON copied to clipboard"); }} className="px-3 py-2 border rounded text-sm">Copy JSON</button>
-                </div>
-              </div>
-
-              {/* Preview */}
-              <div ref={previewRef} className={`p-6 rounded shadow transition-all duration-500 ${templates[template]}`} style={{ minHeight: "842px", width: "210mm" }}>
-                <h1 className="text-3xl font-bold text-indigo-800">{resume.personal.name}</h1>
-                <p className="text-lg mb-1">{resume.personal.title}</p>
-                <p className="text-sm mb-3 text-gray-600">{resume.personal.phone} | {resume.personal.email} | {resume.personal.linkedin}</p>
-
-                <p className="text-sm mb-4">{resume.summary}</p>
-
-                <h2 className="font-semibold border-b border-gray-300 mb-1">Education</h2>
-                {resume.education.map((ed, i) => <p key={i} className="text-sm">{ed.degree}, {ed.school} ({ed.from}-{ed.to})</p>)}
-
-                <h2 className="font-semibold border-b border-gray-300 mt-2 mb-1">Skills</h2>
-                <p className="text-sm"><strong>Technical:</strong> {resume.skills.technical.join(", ")}</p>
-                <p className="text-sm"><strong>Frameworks/Tools:</strong> {resume.skills.frameworks.join(", ")}</p>
-                <p className="text-sm"><strong>Soft Skills:</strong> {resume.skills.soft.join(", ")}</p>
-
-                <h2 className="font-semibold border-b border-gray-300 mt-2 mb-1">Projects</h2>
-                {resume.projects.map((p, i) => (
-                  <p key={i} className="text-sm mb-1">
-                    <strong>{p.title}</strong> — {p.description} {p.from || p.to ? `(${p.from || ""}-${p.to || ""})` : ""} <span className="text-xs text-gray-600">• Tools: {Array.isArray(p.tools) ? p.tools.join(", ") : p.tools}</span>
-                  </p>
-                ))}
-
-                <h2 className="font-semibold border-b border-gray-300 mt-2 mb-1">Certifications</h2>
-                {resume.certifications.map((c, i) => <p key={i} className="text-sm">{c.title} — {c.org}</p>)}
-
-                {resume.achievements && resume.achievements.length > 0 && (
-                  <>
-                    <h2 className="font-semibold border-b border-gray-300 mt-2 mb-1">Achievements</h2>
-                    <ul className="list-disc ml-5 text-sm">{resume.achievements.map((a, i) => <li key={i}>{a}</li>)}</ul>
-                  </>
-                )}
-
-                {resume.languages && resume.languages.length > 0 && (
-                  <>
-                    <h2 className="font-semibold border-b border-gray-300 mt-2 mb-1">Languages</h2>
-                    <p className="text-sm">{resume.languages.join(", ")}</p>
-                  </>
-                )}
-
-                {resume.hobbies && resume.hobbies.length > 0 && (
-                  <>
-                    <h2 className="font-semibold border-b border-gray-300 mt-2 mb-1">Hobbies</h2>
-                    <p className="text-sm">{resume.hobbies.join(", ")}</p>
-                  </>
-                )}
-
-                {resume.references && resume.references.length > 0 && (
-                  <>
-                    <h2 className="font-semibold border-b border-gray-300 mt-2 mb-1">References</h2>
-                    {resume.references.map((r, i) => <p key={i} className="text-sm">{r.name} — {r.contact}</p>)}
-                  </>
-                )}
-              </div>
-            </div>
+            }}
+            onBlur={add}
+          />
+          <div className="chips">
+            {items.map(item => (
+              <span className="chip" key={item}>
+                {item}
+                <button type="button" onClick={() => onChange(items.filter(value => value !== item))}>×</button>
+              </span>
+            ))}
           </div>
-        );
-      }
+        </div>
+      );
+    }
 
-      /* Default resume data */
-      const DEFAULT_RESUME = {
-        personal: {
-          name: "Sujal J",
-          title: "B.E. CSE (AI-ML) Student",
-          phone: "9876543210",
-          email: "sujal@example.com",
-          linkedin: "linkedin.com/in/sujal"
-        },
-        summary: "Passionate AI/ML student experienced in building real-world projects.",
-        education: [{ school: "ATME College of Engineering", degree: "B.E - CSE (AI-ML)", from: "2022", to: "2026" }],
-        skills: { technical: ["Python", "TensorFlow"], frameworks: ["React", "Next.js", "Firebase"], soft: ["Leadership", "Teamwork"] },
-        projects: [{ title: "EduBot", description: "AI chatbot for VTU students", tools: ["Python", "LangChain"], from: "2023", to: "2024" }],
-        certifications: [{ title: "Building LLMs", org: "Google AI" }]
+    function App() {
+      const previewRef = useRef(null);
+      const [activeTab, setActiveTab] = useState("profile");
+      const [template, setTemplate] = useState("modern");
+      const [theme, setTheme] = useState(() => localStorage.getItem("resume_theme") || "light");
+      const [toast, setToast] = useState("");
+      const [exporting, setExporting] = useState(false);
+      const [resume, setResume] = useState(() => {
+        try {
+          return JSON.parse(localStorage.getItem("internbot_resume")) || DEFAULT_RESUME;
+        } catch {
+          return DEFAULT_RESUME;
+        }
+      });
+
+      useEffect(() => {
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem("resume_theme", theme);
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#090a08" : "#faf8f5");
+      }, [theme]);
+
+      useEffect(() => {
+        localStorage.setItem("internbot_resume", JSON.stringify(resume));
+      }, [resume]);
+
+      const showToast = message => {
+        setToast(message);
+        setTimeout(() => setToast(""), 2200);
       };
 
-      const root = ReactDOM.createRoot(document.getElementById("root"));
-      root.render(<App />);
-    </script>
-  </body>
+      const updateField = (path, value) => {
+        const parts = path.split(".");
+        setResume(current => {
+          const copy = JSON.parse(JSON.stringify(current));
+          let target = copy;
+          parts.slice(0, -1).forEach(part => {
+            target[part] = target[part] || {};
+            target = target[part];
+          });
+          target[parts.at(-1)] = value;
+          return copy;
+        });
+      };
+
+      const updateArrayItem = (section, index, key, value) => {
+        setResume(current => {
+          const copy = JSON.parse(JSON.stringify(current));
+          copy[section][index][key] = value;
+          return copy;
+        });
+      };
+
+      const addArrayItem = (section, item) => {
+        setResume(current => ({ ...current, [section]: [...(current[section] || []), item] }));
+      };
+
+      const removeArrayItem = (section, index) => {
+        setResume(current => ({ ...current, [section]: current[section].filter((_, i) => i !== index) }));
+      };
+
+      const generateSummary = () => {
+        const skills = [...resume.skills.technical, ...resume.skills.frameworks, ...resume.skills.soft].slice(0, 6).join(", ");
+        const projects = resume.projects.map(project => project.title).filter(Boolean).slice(0, 2).join(" and ");
+        const summary = `${resume.personal.title || "Professional"} with strengths in ${skills || "modern tools and collaboration"}. ${
+          projects ? `Experience includes ${projects}. ` : ""
+        }Focused on delivering practical, measurable results and growing with high-performing teams.`;
+        updateField("summary", summary);
+        showToast("Professional summary generated");
+      };
+
+      const exportPDF = async () => {
+        if (!previewRef.current) return;
+        setExporting(true);
+        try {
+          const canvas = await html2canvas(previewRef.current, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            windowWidth: 794
+          });
+          const pdf = new jspdf.jsPDF("p", "mm", "a4");
+          const width = pdf.internal.pageSize.getWidth();
+          const height = canvas.height * width / canvas.width;
+          pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, width, height);
+          pdf.save(`${resume.personal.name || "InternBot-resume"}.pdf`);
+          showToast("PDF downloaded");
+        } catch (error) {
+          console.error(error);
+          showToast("PDF export failed");
+        } finally {
+          setExporting(false);
+        }
+      };
+
+      const copyJSON = async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(resume, null, 2));
+          showToast("Resume JSON copied");
+        } catch (error) {
+          console.error(error);
+          showToast("Clipboard access was denied");
+        }
+      };
+
+      const renderProfile = () => (
+        <div className="section">
+          <SectionHeader title="Personal profile" copy="The essentials recruiters see first." />
+          <div className="field-grid">
+            <Field label="Full name" value={resume.personal.name} onChange={v => updateField("personal.name", v)} />
+            <Field label="Professional title" value={resume.personal.title} onChange={v => updateField("personal.title", v)} />
+            <Field label="Email" value={resume.personal.email} onChange={v => updateField("personal.email", v)} type="email" />
+            <Field label="Phone" value={resume.personal.phone} onChange={v => updateField("personal.phone", v)} />
+            <Field label="Location" value={resume.personal.location} onChange={v => updateField("personal.location", v)} />
+            <Field label="LinkedIn / portfolio" value={resume.personal.linkedin} onChange={v => updateField("personal.linkedin", v)} />
+            <div className="field full summary-wrap">
+              <label>Professional summary</label>
+              <textarea value={resume.summary} onChange={e => updateField("summary", e.target.value)} rows="4" />
+              <button className="generate-btn" onClick={generateSummary}>✦ Generate summary</button>
+            </div>
+          </div>
+        </div>
+      );
+
+      const renderEducation = () => (
+        <div className="section">
+          <SectionHeader title="Education" copy="Add your most relevant education first." />
+          {resume.education.map((item, index) => (
+            <div className="card" key={index}>
+              <div className="card-head"><span className="card-index">EDUCATION {index + 1}</span><button className="remove-btn" onClick={() => removeArrayItem("education", index)}>Remove</button></div>
+              <div className="field-grid">
+                <Field label="School / university" value={item.school} onChange={v => updateArrayItem("education", index, "school", v)} full />
+                <Field label="Degree / course" value={item.degree} onChange={v => updateArrayItem("education", index, "degree", v)} full />
+                <Field label="From" value={item.from} onChange={v => updateArrayItem("education", index, "from", v)} />
+                <Field label="To" value={item.to} onChange={v => updateArrayItem("education", index, "to", v)} />
+              </div>
+            </div>
+          ))}
+          <button className="add-btn" onClick={() => addArrayItem("education", { school: "", degree: "", from: "", to: "" })}>+ Add education</button>
+        </div>
+      );
+
+      const renderSkills = () => (
+        <div className="section">
+          <SectionHeader title="Skills" copy="Use specific, job-relevant keywords." />
+          <ChipInput label="Technical skills" items={resume.skills.technical} onChange={v => updateField("skills.technical", v)} />
+          <ChipInput label="Frameworks & tools" items={resume.skills.frameworks} onChange={v => updateField("skills.frameworks", v)} />
+          <ChipInput label="Soft skills" items={resume.skills.soft} onChange={v => updateField("skills.soft", v)} />
+        </div>
+      );
+
+      const renderProjects = () => (
+        <div className="section">
+          <SectionHeader title="Projects & experience" copy="Lead with impact and the tools you used." />
+          {resume.projects.map((item, index) => (
+            <div className="card" key={index}>
+              <div className="card-head"><span className="card-index">PROJECT {index + 1}</span><button className="remove-btn" onClick={() => removeArrayItem("projects", index)}>Remove</button></div>
+              <div className="field-grid">
+                <Field label="Project title" value={item.title} onChange={v => updateArrayItem("projects", index, "title", v)} full />
+                <Field label="Description" value={item.description} onChange={v => updateArrayItem("projects", index, "description", v)} full multiline />
+                <Field label="Tools (comma separated)" value={Array.isArray(item.tools) ? item.tools.join(", ") : item.tools} onChange={v => updateArrayItem("projects", index, "tools", v.split(",").map(x => x.trim()).filter(Boolean))} full />
+                <Field label="From" value={item.from} onChange={v => updateArrayItem("projects", index, "from", v)} />
+                <Field label="To" value={item.to} onChange={v => updateArrayItem("projects", index, "to", v)} />
+              </div>
+            </div>
+          ))}
+          <button className="add-btn" onClick={() => addArrayItem("projects", { title: "", description: "", tools: [], from: "", to: "" })}>+ Add project</button>
+        </div>
+      );
+
+      const renderExtras = () => (
+        <div className="section">
+          <SectionHeader title="Certifications & extras" copy="Keep this section concise and relevant." />
+          {resume.certifications.map((item, index) => (
+            <div className="card" key={index}>
+              <div className="card-head"><span className="card-index">CERTIFICATION {index + 1}</span><button className="remove-btn" onClick={() => removeArrayItem("certifications", index)}>Remove</button></div>
+              <div className="field-grid">
+                <Field label="Certification" value={item.title} onChange={v => updateArrayItem("certifications", index, "title", v)} />
+                <Field label="Issued by" value={item.org} onChange={v => updateArrayItem("certifications", index, "org", v)} />
+              </div>
+            </div>
+          ))}
+          <button className="add-btn" onClick={() => addArrayItem("certifications", { title: "", org: "" })}>+ Add certification</button>
+          <ChipInput label="Languages" items={resume.languages || []} onChange={v => updateField("languages", v)} />
+          <ChipInput label="Achievements" items={resume.achievements || []} onChange={v => updateField("achievements", v)} />
+          <ChipInput label="Hobbies" items={resume.hobbies || []} onChange={v => updateField("hobbies", v)} />
+          <SectionHeader title="References" copy="Add professional references only when requested." />
+          {(resume.references || []).map((item, index) => (
+            <div className="card" key={index}>
+              <div className="card-head"><span className="card-index">REFERENCE {index + 1}</span><button className="remove-btn" onClick={() => removeArrayItem("references", index)}>Remove</button></div>
+              <div className="field-grid">
+                <Field label="Name" value={item.name} onChange={v => updateArrayItem("references", index, "name", v)} />
+                <Field label="Contact" value={item.contact} onChange={v => updateArrayItem("references", index, "contact", v)} />
+              </div>
+            </div>
+          ))}
+          <button className="add-btn" onClick={() => addArrayItem("references", { name: "", contact: "" })}>+ Add reference</button>
+        </div>
+      );
+
+      const renderTemplate = () => (
+        <div className="section">
+          <SectionHeader title="Choose a template" copy="Every template uses the same live resume data." />
+          <div className="template-grid">
+            {["modern", "elegant", "creative"].map(name => (
+              <button className={`template-card${template === name ? " active" : ""}`} key={name} onClick={() => setTemplate(name)}>
+                <div className={`template-preview ${name}`} />
+                <span className="template-name">{name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+
+      const renderEditor = () => {
+        if (activeTab === "education") return renderEducation();
+        if (activeTab === "skills") return renderSkills();
+        if (activeTab === "projects") return renderProjects();
+        if (activeTab === "extras") return renderExtras();
+        if (activeTab === "template") return renderTemplate();
+        return renderProfile();
+      };
+
+      const page = (
+        <div ref={previewRef} className={`resume-page ${template}`}>
+          <h1 className="resume-name">{resume.personal.name || "Your Name"}</h1>
+          <div className="resume-title">{resume.personal.title}</div>
+          <div className="resume-contact">
+            {resume.personal.email && <span>{resume.personal.email}</span>}
+            {resume.personal.phone && <span>{resume.personal.phone}</span>}
+            {resume.personal.location && <span>{resume.personal.location}</span>}
+            {resume.personal.linkedin && <span>{resume.personal.linkedin}</span>}
+          </div>
+          {resume.summary && <p className="resume-summary">{resume.summary}</p>}
+
+          {resume.education.length > 0 && <section className="resume-section"><h2>Education</h2>{resume.education.map((item, i) => (
+            <p className="resume-item" key={i}><strong>{item.degree}</strong> · {item.school}<br/><span className="resume-meta">{item.from} – {item.to}</span></p>
+          ))}</section>}
+
+          <section className="resume-section"><h2>Skills</h2><div className="resume-skills">
+            <div><strong>Technical</strong><span>{resume.skills.technical.join(", ")}</span></div>
+            <div><strong>Tools</strong><span>{resume.skills.frameworks.join(", ")}</span></div>
+            <div><strong>Soft skills</strong><span>{resume.skills.soft.join(", ")}</span></div>
+          </div></section>
+
+          {resume.projects.length > 0 && <section className="resume-section"><h2>Projects</h2>{resume.projects.map((item, i) => (
+            <p className="resume-item" key={i}><strong>{item.title}</strong> · {item.description}<br/><span className="resume-meta">{item.from} – {item.to}{item.tools?.length ? ` · ${item.tools.join(", ")}` : ""}</span></p>
+          ))}</section>}
+
+          {resume.certifications.length > 0 && <section className="resume-section"><h2>Certifications</h2>{resume.certifications.map((item, i) => (
+            <p className="resume-item" key={i}><strong>{item.title}</strong> · {item.org}</p>
+          ))}</section>}
+
+          {(resume.languages?.length || resume.achievements?.length || resume.hobbies?.length) ? (
+            <section className="resume-section"><h2>Additional information</h2>
+              {resume.languages?.length > 0 && <p className="resume-item"><strong>Languages:</strong> {resume.languages.join(", ")}</p>}
+              {resume.achievements?.length > 0 && <p className="resume-item"><strong>Achievements:</strong> {resume.achievements.join(", ")}</p>}
+              {resume.hobbies?.length > 0 && <p className="resume-item"><strong>Hobbies:</strong> {resume.hobbies.join(", ")}</p>}
+            </section>
+          ) : null}
+
+          {resume.references?.length > 0 && <section className="resume-section"><h2>References</h2>{resume.references.map((item, i) => (
+            <p className="resume-item" key={i}><strong>{item.name}</strong> · {item.contact}</p>
+          ))}</section>}
+        </div>
+      );
+
+      return (
+        <div className="shell">
+          <header className="topbar">
+            <div className="brand"><Logo /><div><div className="brand-title">InternBot Resume Studio</div><div className="brand-subtitle">Build a resume that gets noticed</div></div></div>
+            <div className="top-actions">
+              <button className="icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle theme">
+                {theme === "dark" ? "☀" : "☾"}
+              </button>
+              <button className="ghost-btn" onClick={() => window.location.href = "chat.html"}><span>Back to chat</span> →</button>
+            </div>
+          </header>
+
+          <main className="workspace">
+            <aside className="editor">
+              <div className="editor-head">
+                <p className="eyebrow">Resume builder</p>
+                <h1 className="editor-title">Shape your story</h1>
+                <p className="editor-copy">Edit your details and watch the A4 preview update instantly.</p>
+              </div>
+              <nav className="tabs" aria-label="Resume sections">
+                {TABS.map(([id, label]) => <button key={id} className={`tab${activeTab === id ? " active" : ""}`} onClick={() => setActiveTab(id)}>{label}</button>)}
+              </nav>
+              <div className="editor-body">{renderEditor()}</div>
+            </aside>
+
+            <section className="preview-pane">
+              <div className="preview-head">
+                <div><strong>Live preview</strong><br/><span>A4 · {template} template</span></div>
+                <div className="preview-actions">
+                  <button className="secondary-btn" onClick={copyJSON}>Copy JSON</button>
+                  <button className="primary-btn" onClick={exportPDF} disabled={exporting}>{exporting ? "Preparing…" : "Download PDF"}</button>
+                </div>
+              </div>
+              <div className="preview-scroll">{page}</div>
+            </section>
+          </main>
+          {toast && <div className="toast">{toast}</div>}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
 </html>
