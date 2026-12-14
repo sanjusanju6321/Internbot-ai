@@ -651,10 +651,6 @@
                     <span class="page-title">InternBot</span>
                 </div>
                 <div class="topbar-actions">
-                    <span class="status" id="ai-status">
-                        <span class="status-dot"></span>
-                        <span id="ai-label">Preparing AI</span>
-                    </span>
                     <button class="icon-button" id="theme-toggle" aria-label="Switch theme">
                         <svg id="theme-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     </button>
@@ -943,8 +939,11 @@
                     })
                 });
 
-                if (!response.ok) throw new Error(`Chat service returned ${response.status}`);
                 const data = await response.json();
+                if (!response.ok) {
+                    const serviceError = data?.error?.message || data?.error || `Chat service returned ${response.status}`;
+                    throw new Error(serviceError);
+                }
                 const reply = data?.choices?.[0]?.message?.content;
                 if (!reply) throw new Error("Chat service returned no response");
 
@@ -962,7 +961,9 @@
                 persistSessions();
                 renderHistory();
             } catch (error) {
-                botBubble.textContent = "I couldn't reach the chat service. Check your connection and try again.";
+                botBubble.textContent = error instanceof Error
+                    ? error.message
+                    : "The chat service is unavailable. Please try again.";
                 console.error("Chat request failed.", error);
             } finally {
                 isBusy = false;
@@ -973,15 +974,9 @@
         }
 
         async function loadBERT() {
-            const status = document.getElementById("ai-status");
-            const label = document.getElementById("ai-label");
             try {
                 extractor = await transformers.pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
-                status.classList.add("ready");
-                label.textContent = "AI ready";
             } catch (error) {
-                status.classList.add("ready");
-                label.textContent = "AI ready";
                 console.error("BERT initialization failed.", error);
             }
         }

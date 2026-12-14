@@ -1,6 +1,15 @@
 // api/chat.js
 export default async function handler(req, res) {
-    // This runs on Vercel's server, NOT the user's browser
+    if (req.method !== "POST") {
+        return res.status(405).json({ error: { message: "Only POST requests are supported." } });
+    }
+
+    if (!process.env.GROQ_API_KEY) {
+        return res.status(503).json({
+            error: { message: "The chat service is not configured. GROQ_API_KEY is missing." }
+        });
+    }
+
     try {
         const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
@@ -12,8 +21,20 @@ export default async function handler(req, res) {
         });
 
         const data = await response.json();
-        res.status(200).json(data);
+        if (!response.ok) {
+            return res.status(response.status).json({
+                error: {
+                    message: data?.error?.message || "Groq rejected the chat request.",
+                    code: data?.error?.code
+                }
+            });
+        }
+
+        return res.status(200).json(data);
     } catch (error) {
-        res.status(500).json({ error: "Server Error" });
+        console.error("Groq chat request failed.", error);
+        return res.status(502).json({
+            error: { message: "The chat service could not be reached. Please try again." }
+        });
     }
 }

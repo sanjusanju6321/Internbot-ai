@@ -3,16 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#faf8f5">
     <title>InternBot | Intelligence Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #09090b; color: white; overflow: hidden; }
-        .glass-vault { background: rgba(15, 15, 18, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
-        .input-premium { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.1); outline: none; transition: 0.3s; }
-        .input-premium:focus { border-color: #6366f1; box-shadow: 0 0 15px rgba(99, 102, 241, 0.2); }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #faf8f5;
+            color: #25221f;
+            overflow: hidden;
+        }
+        .glass-vault {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid #eadfd7;
+            box-shadow: 0 24px 70px rgba(76, 48, 35, 0.12);
+        }
+        .input-premium {
+            background: #fffaf7;
+            border: 1px solid #eadfd7;
+            color: #25221f;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-premium::placeholder { color: #918983; }
+        .input-premium:focus {
+            border-color: #de7045;
+            box-shadow: 0 0 0 3px rgba(222, 112, 69, 0.12);
+        }
+        #signInBtn {
+            background: #de7045;
+            box-shadow: 0 10px 24px rgba(222, 112, 69, 0.22);
+        }
+        #signInBtn:hover { background: #c95d35; }
+        #createAccBtn, #forgotPassBtn { color: #706b67; }
+        #createAccBtn:hover, #forgotPassBtn:hover { color: #de7045; }
+        #googleLogin {
+            background: #ffffff;
+            border: 1px solid #eadfd7;
+            color: #25221f;
+        }
+        #googleLogin:hover { background: #f8eee7; }
         #signupFields { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.5s ease; }
         #signupFields.active { max-height: 200px; opacity: 1; margin-bottom: 1rem; }
     </style>
