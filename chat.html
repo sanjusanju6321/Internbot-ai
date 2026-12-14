@@ -207,6 +207,12 @@
             margin-bottom: 14px;
         }
 
+        .sidebar-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
         .brand {
             display: flex;
             align-items: center;
@@ -284,6 +290,31 @@
             font-weight: 700;
             letter-spacing: 0.08em;
             text-transform: uppercase;
+        }
+
+        .chat-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 10px;
+            padding: 9px 11px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: var(--panel);
+        }
+
+        .chat-search input {
+            min-width: 0;
+            flex: 1;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .chat-search input::placeholder {
+            color: var(--muted);
         }
 
         .history {
@@ -816,7 +847,9 @@
             }
 
             .app.sidebar-collapsed .sidebar-head {
+                flex-direction: column;
                 justify-content: center;
+                gap: 10px;
                 margin-bottom: 18px;
             }
 
@@ -829,8 +862,12 @@
             .app.sidebar-collapsed .history-label,
             .app.sidebar-collapsed .history,
             .app.sidebar-collapsed .footer-text,
-            .app.sidebar-collapsed #close-sidebar {
+            .app.sidebar-collapsed .chat-search {
                 display: none;
+            }
+
+            .app.sidebar-collapsed .sidebar-actions {
+                flex-direction: column;
             }
 
             .app.sidebar-collapsed .new-chat {
@@ -905,15 +942,25 @@
                     </span>
                     <span class="brand-name">InternBot</span>
                 </div>
-                <button class="icon-button" id="close-sidebar" aria-label="Close chat history">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                </button>
+                <div class="sidebar-actions">
+                    <button class="icon-button" id="search-chats" aria-label="Search chats">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                    </button>
+                    <button class="icon-button" id="close-sidebar" aria-label="Toggle chat history">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+                    </button>
+                </div>
             </div>
 
             <button class="new-chat" id="new-chat">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                 <span class="new-chat-text">New chat</span>
             </button>
+
+            <div class="chat-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input id="chat-search-input" type="search" placeholder="Search chats" aria-label="Search chat history">
+            </div>
 
             <div class="history-label">Recent chats</div>
             <div class="history" id="history"></div>
@@ -934,9 +981,9 @@
             <header class="topbar">
                 <div class="topbar-left">
                     <button class="icon-button" id="open-sidebar" aria-label="Open chat history">
-                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
                     </button>
-                    <span class="page-title" id="page-title">New chat</span>
+                    <span class="page-title" id="page-title"></span>
                 </div>
                 <div class="topbar-actions">
                     <button class="icon-button" id="theme-toggle" aria-label="Switch theme">
@@ -1032,8 +1079,8 @@
 
         function updatePageTitle() {
             const session = getActiveSession();
-            const title = session?.title === "New conversation" ? "New chat" : session?.title;
-            document.getElementById("page-title").textContent = title || "New chat";
+            const title = session?.title === "New conversation" ? "" : session?.title;
+            document.getElementById("page-title").textContent = title || "";
         }
 
         function createSession() {
@@ -1080,16 +1127,21 @@
             createSession();
         }
 
-        function renderHistory() {
+        function renderHistory(searchTerm = "") {
             const history = document.getElementById("history");
             history.innerHTML = "";
 
-            if (!sessions.length) {
+            const normalizedSearch = searchTerm.trim().toLowerCase();
+            const visibleSessions = sessions.filter(session =>
+                session.title.toLowerCase().includes(normalizedSearch)
+            );
+
+            if (!visibleSessions.length) {
                 history.innerHTML = '<div class="history-empty">Your conversations will appear here.</div>';
                 return;
             }
 
-            sessions.forEach(session => {
+            visibleSessions.forEach(session => {
                 const item = document.createElement("button");
                 item.className = `history-item${session.id === activeSessionId ? " active" : ""}`;
                 item.innerHTML = `
@@ -1387,7 +1439,15 @@ function formatText(text) {
         }
 
         document.getElementById("open-sidebar").onclick = toggleSidebar;
-        document.getElementById("close-sidebar").onclick = closeSidebar;
+        document.getElementById("close-sidebar").onclick = toggleSidebar;
+        document.getElementById("search-chats").onclick = () => {
+            openSidebar();
+            const searchInput = document.getElementById("chat-search-input");
+            requestAnimationFrame(() => searchInput.focus());
+        };
+        document.getElementById("chat-search-input").oninput = event => {
+            renderHistory(event.target.value);
+        };
         scrim.onclick = closeSidebar;
         document.getElementById("new-chat").onclick = () => {
             closeSidebar();
