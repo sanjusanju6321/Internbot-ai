@@ -12,7 +12,7 @@ export default async function handler(req, res) {
 
     const requestBody = {
         ...req.body,
-        model: process.env.GROQ_MODEL || "llama-3.1-8b-instant"
+        model: "llama-3.1-8b-instant"
     };
 
     try {
